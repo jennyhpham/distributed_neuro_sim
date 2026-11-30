@@ -101,7 +101,7 @@ def main() -> None:
               "CPU-quota ladder\n16 → 12 → 8 → 4 → 2 → 0.5 cores\n(two memory arms: 1 GB / 512 MB)",
               fs=8.0)
     inner_box(ax, 55.7, 29.3, 18.1, 6.6,
-              "Memory sweep @ fixed 2 CPU\n16 → 8 → 4 → 2 → 1 GB\n(0.25 CPU / 256 MB → OOM boundary)",
+              "Failure boundary\n0.25 CPU / 256 MB\n(OOM at startup)",
               fs=8.0)
     ax.text(64.75, 25.9, "fresh container per scenario", ha="center", va="center",
             fontsize=8.3, fontstyle="italic", zorder=4)

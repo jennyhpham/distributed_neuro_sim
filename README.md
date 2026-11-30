@@ -364,8 +364,7 @@ docker run -d --name rq1-campaign \
 
 Scenarios are defined under `benchmark.scenarios`. Each scenario can specify
 optional Docker resource limits (`cpus`, `memory`, `memory_swap`). The RQ1
-campaign ladder starts at the VM maximum (16 CPU); the memory sweep isolates
-the memory axis at a fixed 2-CPU quota.
+campaign ladder starts at the VM maximum (16 CPU).
 
 See `docs/reproducing.md` for the full walkthrough, expected runtimes, and
 figure generation. Results and their provenance are documented in

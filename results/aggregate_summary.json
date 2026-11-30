@@ -1,0 +1,991 @@
+{
+  "description": "RQ1 curve aggregate over three campaigns (simple mean of per-campaign statistics)",
+  "campaigns": {
+    "c2": {
+      "dir": "rq1_curve_2026-10-16",
+      "role": "base"
+    },
+    "c3": {
+      "dir": "rq1_curve_c3",
+      "role": "base"
+    },
+    "c4": {
+      "dir": "rq1_curve_c4",
+      "role": "gap-fill"
+    },
+    "c5": {
+      "dir": "rq1_curve_c5",
+      "role": "base"
+    }
+  },
+  "base_runs": [
+    "c2",
+    "c3",
+    "c5"
+  ],
+  "cell_overrides": {
+    "cpu05/mem512m": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "outlier_filters": {
+    "c5/cpu16/mem512m": 3000.0
+  },
+  "configs": {
+    "cpu16/mem1g": {
+      "p50": 1265.7983333333334,
+      "p95": 1495.0588333333335,
+      "p99": 1635.2187333333327,
+      "max": 1900.19,
+      "min": 1033.92,
+      "cv": 0.08770591275820692,
+      "throughput": 0.7736666666666666,
+      "accuracy_prop": 0.79,
+      "accuracy_all": 0.7816666666666667,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 1166.2433333333333,
+          "accuracy_proportion": 0.9166666666666666,
+          "accuracy_all_activity": 0.9
+        },
+        {
+          "digit": 1,
+          "mean_latency": 1204.7266666666667,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 1213.8600000000001,
+          "accuracy_proportion": 0.5166666666666667,
+          "accuracy_all_activity": 0.5166666666666667
+        },
+        {
+          "digit": 3,
+          "mean_latency": 1306.5966666666666,
+          "accuracy_proportion": 0.7333333333333334,
+          "accuracy_all_activity": 0.7166666666666667
+        },
+        {
+          "digit": 4,
+          "mean_latency": 1319.5466666666666,
+          "accuracy_proportion": 0.6333333333333333,
+          "accuracy_all_activity": 0.65
+        },
+        {
+          "digit": 5,
+          "mean_latency": 1317.7633333333333,
+          "accuracy_proportion": 0.8833333333333333,
+          "accuracy_all_activity": 0.8833333333333333
+        },
+        {
+          "digit": 6,
+          "mean_latency": 1343.9266666666667,
+          "accuracy_proportion": 0.9833333333333333,
+          "accuracy_all_activity": 0.9833333333333333
+        },
+        {
+          "digit": 7,
+          "mean_latency": 1320.0833333333333,
+          "accuracy_proportion": 0.8333333333333334,
+          "accuracy_all_activity": 0.8166666666666667
+        },
+        {
+          "digit": 8,
+          "mean_latency": 1318.87,
+          "accuracy_proportion": 0.5333333333333333,
+          "accuracy_all_activity": 0.5
+        },
+        {
+          "digit": 9,
+          "mean_latency": 1330.38,
+          "accuracy_proportion": 0.8666666666666667,
+          "accuracy_all_activity": 0.85
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu16/mem512m": {
+      "p50": 1277.7633333333333,
+      "p95": 1575.4525,
+      "p99": 1770.1067666666659,
+      "max": 2003.67,
+      "min": 997.82,
+      "cv": 0.1017406196830821,
+      "throughput": 0.7536666666666666,
+      "accuracy_prop": 0.7866666666666666,
+      "accuracy_all": 0.7866666666666666,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 1284.9633333333334,
+          "accuracy_proportion": 0.9333333333333333,
+          "accuracy_all_activity": 0.9333333333333333
+        },
+        {
+          "digit": 1,
+          "mean_latency": 1233.83,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 1305.0133333333333,
+          "accuracy_proportion": 0.48333333333333334,
+          "accuracy_all_activity": 0.48333333333333334
+        },
+        {
+          "digit": 3,
+          "mean_latency": 1309.0533333333333,
+          "accuracy_proportion": 0.8,
+          "accuracy_all_activity": 0.8
+        },
+        {
+          "digit": 4,
+          "mean_latency": 1326.5266666666666,
+          "accuracy_proportion": 0.6166666666666667,
+          "accuracy_all_activity": 0.65
+        },
+        {
+          "digit": 5,
+          "mean_latency": 1350.72,
+          "accuracy_proportion": 0.9166666666666666,
+          "accuracy_all_activity": 0.9166666666666666
+        },
+        {
+          "digit": 6,
+          "mean_latency": 1306.51,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 7,
+          "mean_latency": 1410.4333333333334,
+          "accuracy_proportion": 0.8,
+          "accuracy_all_activity": 0.8
+        },
+        {
+          "digit": 8,
+          "mean_latency": 1327.9266666666667,
+          "accuracy_proportion": 0.55,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 9,
+          "mean_latency": 1335.1566666666668,
+          "accuracy_proportion": 0.7666666666666667,
+          "accuracy_all_activity": 0.75
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {
+        "c5": 2
+      }
+    },
+    "cpu12/mem1g": {
+      "p50": 1621.83,
+      "p95": 1963.9668333333334,
+      "p99": 2301.017899999998,
+      "max": 3170.71,
+      "min": 1489.27,
+      "cv": 0.09869016576449388,
+      "throughput": 0.595,
+      "accuracy_prop": 0.7833333333333333,
+      "accuracy_all": 0.7766666666666667,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 1612.6833333333334,
+          "accuracy_proportion": 0.8833333333333333,
+          "accuracy_all_activity": 0.8666666666666667
+        },
+        {
+          "digit": 1,
+          "mean_latency": 1612.45,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 1641.3166666666666,
+          "accuracy_proportion": 0.5,
+          "accuracy_all_activity": 0.5
+        },
+        {
+          "digit": 3,
+          "mean_latency": 1673.27,
+          "accuracy_proportion": 0.7666666666666667,
+          "accuracy_all_activity": 0.7333333333333334
+        },
+        {
+          "digit": 4,
+          "mean_latency": 1629.93,
+          "accuracy_proportion": 0.6166666666666667,
+          "accuracy_all_activity": 0.6166666666666667
+        },
+        {
+          "digit": 5,
+          "mean_latency": 1616.2266666666667,
+          "accuracy_proportion": 0.9,
+          "accuracy_all_activity": 0.9
+        },
+        {
+          "digit": 6,
+          "mean_latency": 1695.4433333333334,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 7,
+          "mean_latency": 1783.4466666666667,
+          "accuracy_proportion": 0.8,
+          "accuracy_all_activity": 0.8
+        },
+        {
+          "digit": 8,
+          "mean_latency": 1694.4033333333334,
+          "accuracy_proportion": 0.5833333333333334,
+          "accuracy_all_activity": 0.5666666666666667
+        },
+        {
+          "digit": 9,
+          "mean_latency": 1703.5033333333333,
+          "accuracy_proportion": 0.7833333333333333,
+          "accuracy_all_activity": 0.7833333333333333
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu12/mem512m": {
+      "p50": 1619.7666666666667,
+      "p95": 1750.3513333333333,
+      "p99": 2075.1838333333326,
+      "max": 2443.4,
+      "min": 1454.8,
+      "cv": 0.059767572254810684,
+      "throughput": 0.604,
+      "accuracy_prop": 0.7983333333333333,
+      "accuracy_all": 0.795,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 1622.8966666666668,
+          "accuracy_proportion": 0.9166666666666666,
+          "accuracy_all_activity": 0.9166666666666666
+        },
+        {
+          "digit": 1,
+          "mean_latency": 1628.3633333333332,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 1664.4433333333334,
+          "accuracy_proportion": 0.5833333333333334,
+          "accuracy_all_activity": 0.5833333333333334
+        },
+        {
+          "digit": 3,
+          "mean_latency": 1657.6166666666668,
+          "accuracy_proportion": 0.8333333333333334,
+          "accuracy_all_activity": 0.8166666666666667
+        },
+        {
+          "digit": 4,
+          "mean_latency": 1622.0366666666666,
+          "accuracy_proportion": 0.6333333333333333,
+          "accuracy_all_activity": 0.6666666666666666
+        },
+        {
+          "digit": 5,
+          "mean_latency": 1614.7833333333333,
+          "accuracy_proportion": 0.9,
+          "accuracy_all_activity": 0.9
+        },
+        {
+          "digit": 6,
+          "mean_latency": 1633.5833333333333,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 7,
+          "mean_latency": 1681.6066666666666,
+          "accuracy_proportion": 0.8333333333333334,
+          "accuracy_all_activity": 0.8166666666666667
+        },
+        {
+          "digit": 8,
+          "mean_latency": 1656.0133333333333,
+          "accuracy_proportion": 0.45,
+          "accuracy_all_activity": 0.43333333333333335
+        },
+        {
+          "digit": 9,
+          "mean_latency": 1634.1033333333332,
+          "accuracy_proportion": 0.8333333333333334,
+          "accuracy_all_activity": 0.8166666666666667
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu8/mem1g": {
+      "p50": 2864.1033333333335,
+      "p95": 3059.1033333333335,
+      "p99": 3257.9906333333324,
+      "max": 3798.89,
+      "min": 2630.81,
+      "cv": 0.03831550417120001,
+      "throughput": 0.34500000000000003,
+      "accuracy_prop": 0.78,
+      "accuracy_all": 0.7816666666666666,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 2867.5666666666666,
+          "accuracy_proportion": 0.9333333333333333,
+          "accuracy_all_activity": 0.9333333333333333
+        },
+        {
+          "digit": 1,
+          "mean_latency": 2863.3366666666666,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 2858.38,
+          "accuracy_proportion": 0.5,
+          "accuracy_all_activity": 0.5
+        },
+        {
+          "digit": 3,
+          "mean_latency": 2936.74,
+          "accuracy_proportion": 0.7666666666666667,
+          "accuracy_all_activity": 0.75
+        },
+        {
+          "digit": 4,
+          "mean_latency": 2854.07,
+          "accuracy_proportion": 0.6166666666666667,
+          "accuracy_all_activity": 0.6333333333333333
+        },
+        {
+          "digit": 5,
+          "mean_latency": 2881.36,
+          "accuracy_proportion": 0.9,
+          "accuracy_all_activity": 0.9
+        },
+        {
+          "digit": 6,
+          "mean_latency": 2865.8,
+          "accuracy_proportion": 0.9833333333333333,
+          "accuracy_all_activity": 0.9833333333333333
+        },
+        {
+          "digit": 7,
+          "mean_latency": 2858.77,
+          "accuracy_proportion": 0.8333333333333334,
+          "accuracy_all_activity": 0.8333333333333334
+        },
+        {
+          "digit": 8,
+          "mean_latency": 2879.3866666666668,
+          "accuracy_proportion": 0.5166666666666667,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 9,
+          "mean_latency": 2890.036666666667,
+          "accuracy_proportion": 0.75,
+          "accuracy_all_activity": 0.75
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu8/mem512m": {
+      "p50": 2869.86,
+      "p95": 3029.4513333333334,
+      "p99": 3247.6201999999994,
+      "max": 3629.44,
+      "min": 2606.53,
+      "cv": 0.03479087074930441,
+      "throughput": 0.3433333333333333,
+      "accuracy_prop": 0.7933333333333333,
+      "accuracy_all": 0.7966666666666667,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 2970.8133333333335,
+          "accuracy_proportion": 0.95,
+          "accuracy_all_activity": 0.95
+        },
+        {
+          "digit": 1,
+          "mean_latency": 2887.9166666666665,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 2888.9,
+          "accuracy_proportion": 0.55,
+          "accuracy_all_activity": 0.55
+        },
+        {
+          "digit": 3,
+          "mean_latency": 2875.0733333333333,
+          "accuracy_proportion": 0.85,
+          "accuracy_all_activity": 0.85
+        },
+        {
+          "digit": 4,
+          "mean_latency": 2873.7233333333334,
+          "accuracy_proportion": 0.5666666666666667,
+          "accuracy_all_activity": 0.6333333333333333
+        },
+        {
+          "digit": 5,
+          "mean_latency": 2907.49,
+          "accuracy_proportion": 0.85,
+          "accuracy_all_activity": 0.8666666666666667
+        },
+        {
+          "digit": 6,
+          "mean_latency": 2870.05,
+          "accuracy_proportion": 0.9833333333333333,
+          "accuracy_all_activity": 0.9833333333333333
+        },
+        {
+          "digit": 7,
+          "mean_latency": 2870.5166666666664,
+          "accuracy_proportion": 0.7833333333333333,
+          "accuracy_all_activity": 0.7666666666666666
+        },
+        {
+          "digit": 8,
+          "mean_latency": 2863.7799999999997,
+          "accuracy_proportion": 0.55,
+          "accuracy_all_activity": 0.55
+        },
+        {
+          "digit": 9,
+          "mean_latency": 2867.0066666666667,
+          "accuracy_proportion": 0.85,
+          "accuracy_all_activity": 0.8166666666666667
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu4/mem1g": {
+      "p50": 6633.3133333333335,
+      "p95": 7221.8335,
+      "p99": 7799.419433333333,
+      "max": 8790.51,
+      "min": 4484.15,
+      "cv": 0.07725473725408433,
+      "throughput": 0.151,
+      "accuracy_prop": 0.7916666666666666,
+      "accuracy_all": 0.795,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 6762.5233333333335,
+          "accuracy_proportion": 0.9166666666666666,
+          "accuracy_all_activity": 0.9166666666666666
+        },
+        {
+          "digit": 1,
+          "mean_latency": 6637.493333333334,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 6552.4766666666665,
+          "accuracy_proportion": 0.6,
+          "accuracy_all_activity": 0.6
+        },
+        {
+          "digit": 3,
+          "mean_latency": 6431.07,
+          "accuracy_proportion": 0.75,
+          "accuracy_all_activity": 0.75
+        },
+        {
+          "digit": 4,
+          "mean_latency": 6564.593333333333,
+          "accuracy_proportion": 0.6166666666666667,
+          "accuracy_all_activity": 0.6666666666666666
+        },
+        {
+          "digit": 5,
+          "mean_latency": 6622.026666666667,
+          "accuracy_proportion": 0.8833333333333333,
+          "accuracy_all_activity": 0.9
+        },
+        {
+          "digit": 6,
+          "mean_latency": 6541.7300000000005,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 7,
+          "mean_latency": 6518.536666666667,
+          "accuracy_proportion": 0.75,
+          "accuracy_all_activity": 0.7333333333333334
+        },
+        {
+          "digit": 8,
+          "mean_latency": 6535.7266666666665,
+          "accuracy_proportion": 0.55,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 9,
+          "mean_latency": 6555.31,
+          "accuracy_proportion": 0.85,
+          "accuracy_all_activity": 0.85
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu4/mem512m": {
+      "p50": 6625.865,
+      "p95": 7267.345833333335,
+      "p99": 8026.037933333332,
+      "max": 8901.48,
+      "min": 3996.63,
+      "cv": 0.0713881180328223,
+      "throughput": 0.15,
+      "accuracy_prop": 0.7833333333333333,
+      "accuracy_all": 0.7883333333333333,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 6517.05,
+          "accuracy_proportion": 0.95,
+          "accuracy_all_activity": 0.95
+        },
+        {
+          "digit": 1,
+          "mean_latency": 6694.696666666667,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 6568.236666666667,
+          "accuracy_proportion": 0.55,
+          "accuracy_all_activity": 0.55
+        },
+        {
+          "digit": 3,
+          "mean_latency": 6631.513333333333,
+          "accuracy_proportion": 0.7666666666666667,
+          "accuracy_all_activity": 0.7666666666666667
+        },
+        {
+          "digit": 4,
+          "mean_latency": 6848.74,
+          "accuracy_proportion": 0.5833333333333334,
+          "accuracy_all_activity": 0.6333333333333333
+        },
+        {
+          "digit": 5,
+          "mean_latency": 6505.056666666666,
+          "accuracy_proportion": 0.8833333333333333,
+          "accuracy_all_activity": 0.9
+        },
+        {
+          "digit": 6,
+          "mean_latency": 6526.856666666667,
+          "accuracy_proportion": 0.9666666666666667,
+          "accuracy_all_activity": 0.9666666666666667
+        },
+        {
+          "digit": 7,
+          "mean_latency": 6575.643333333333,
+          "accuracy_proportion": 0.8333333333333334,
+          "accuracy_all_activity": 0.8333333333333334
+        },
+        {
+          "digit": 8,
+          "mean_latency": 6592.783333333333,
+          "accuracy_proportion": 0.55,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 9,
+          "mean_latency": 6627.74,
+          "accuracy_proportion": 0.75,
+          "accuracy_all_activity": 0.75
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu2/mem1g": {
+      "p50": 21894.278333333332,
+      "p95": 23795.555166666665,
+      "p99": 24554.621666666666,
+      "max": 26601.33,
+      "min": 13294.12,
+      "cv": 0.06755612022413655,
+      "throughput": 0.04566666666666667,
+      "accuracy_prop": 0.7816666666666667,
+      "accuracy_all": 0.7816666666666667,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 21419.503333333334,
+          "accuracy_proportion": 0.9166666666666666,
+          "accuracy_all_activity": 0.9166666666666666
+        },
+        {
+          "digit": 1,
+          "mean_latency": 21942.323333333334,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 22032.506666666668,
+          "accuracy_proportion": 0.5333333333333333,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 3,
+          "mean_latency": 21319.356666666667,
+          "accuracy_proportion": 0.7333333333333333,
+          "accuracy_all_activity": 0.7333333333333333
+        },
+        {
+          "digit": 4,
+          "mean_latency": 21169.44,
+          "accuracy_proportion": 0.65,
+          "accuracy_all_activity": 0.65
+        },
+        {
+          "digit": 5,
+          "mean_latency": 21583.113333333335,
+          "accuracy_proportion": 0.7666666666666667,
+          "accuracy_all_activity": 0.7833333333333333
+        },
+        {
+          "digit": 6,
+          "mean_latency": 21791.416666666668,
+          "accuracy_proportion": 0.9833333333333333,
+          "accuracy_all_activity": 0.9833333333333333
+        },
+        {
+          "digit": 7,
+          "mean_latency": 22012.586666666666,
+          "accuracy_proportion": 0.8333333333333334,
+          "accuracy_all_activity": 0.8333333333333334
+        },
+        {
+          "digit": 8,
+          "mean_latency": 22285.896666666667,
+          "accuracy_proportion": 0.5333333333333333,
+          "accuracy_all_activity": 0.5166666666666667
+        },
+        {
+          "digit": 9,
+          "mean_latency": 22369.376666666667,
+          "accuracy_proportion": 0.8666666666666667,
+          "accuracy_all_activity": 0.8666666666666667
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu2/mem512m": {
+      "p50": 22394.57,
+      "p95": 24025.765833333335,
+      "p99": 24762.591266666663,
+      "max": 26097.42,
+      "min": 11693.66,
+      "cv": 0.06590660634023132,
+      "throughput": 0.045,
+      "accuracy_prop": 0.77,
+      "accuracy_all": 0.7733333333333333,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 22337.033333333333,
+          "accuracy_proportion": 0.9333333333333333,
+          "accuracy_all_activity": 0.9166666666666666
+        },
+        {
+          "digit": 1,
+          "mean_latency": 22622.616666666665,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 22747.65,
+          "accuracy_proportion": 0.4666666666666667,
+          "accuracy_all_activity": 0.4666666666666667
+        },
+        {
+          "digit": 3,
+          "mean_latency": 21766.076666666668,
+          "accuracy_proportion": 0.7833333333333333,
+          "accuracy_all_activity": 0.7666666666666667
+        },
+        {
+          "digit": 4,
+          "mean_latency": 21389.226666666666,
+          "accuracy_proportion": 0.6166666666666667,
+          "accuracy_all_activity": 0.6166666666666667
+        },
+        {
+          "digit": 5,
+          "mean_latency": 21698.04,
+          "accuracy_proportion": 0.7833333333333333,
+          "accuracy_all_activity": 0.8333333333333334
+        },
+        {
+          "digit": 6,
+          "mean_latency": 21890.013333333332,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 7,
+          "mean_latency": 22467.156666666666,
+          "accuracy_proportion": 0.75,
+          "accuracy_all_activity": 0.75
+        },
+        {
+          "digit": 8,
+          "mean_latency": 22140.603333333333,
+          "accuracy_proportion": 0.5166666666666666,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 9,
+          "mean_latency": 22755.43666666667,
+          "accuracy_proportion": 0.85,
+          "accuracy_all_activity": 0.85
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu05/mem1g": {
+      "p50": 61313.44333333333,
+      "p95": 64196.79116666667,
+      "p99": 66130.4773,
+      "max": 68901.76,
+      "min": 51296.98,
+      "cv": 0.03767098051752797,
+      "throughput": 0.016,
+      "accuracy_prop": 0.785,
+      "accuracy_all": 0.7866666666666666,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 61535.20333333334,
+          "accuracy_proportion": 0.9333333333333333,
+          "accuracy_all_activity": 0.9333333333333333
+        },
+        {
+          "digit": 1,
+          "mean_latency": 60962.35666666667,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 60953.16,
+          "accuracy_proportion": 0.5333333333333333,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 3,
+          "mean_latency": 61481.5,
+          "accuracy_proportion": 0.7833333333333333,
+          "accuracy_all_activity": 0.7833333333333333
+        },
+        {
+          "digit": 4,
+          "mean_latency": 61010.903333333335,
+          "accuracy_proportion": 0.6333333333333333,
+          "accuracy_all_activity": 0.6666666666666666
+        },
+        {
+          "digit": 5,
+          "mean_latency": 61039.346666666665,
+          "accuracy_proportion": 0.8833333333333333,
+          "accuracy_all_activity": 0.8833333333333333
+        },
+        {
+          "digit": 6,
+          "mean_latency": 61237.87666666666,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 7,
+          "mean_latency": 59409.71666666667,
+          "accuracy_proportion": 0.8166666666666667,
+          "accuracy_all_activity": 0.8166666666666667
+        },
+        {
+          "digit": 8,
+          "mean_latency": 59978.42333333333,
+          "accuracy_proportion": 0.48333333333333334,
+          "accuracy_all_activity": 0.48333333333333334
+        },
+        {
+          "digit": 9,
+          "mean_latency": 61808.090000000004,
+          "accuracy_proportion": 0.7833333333333333,
+          "accuracy_all_activity": 0.7666666666666667
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "dropped_requests": {}
+    },
+    "cpu05/mem512m": {
+      "p50": 61464.49,
+      "p95": 65477.97916666667,
+      "p99": 69049.18619999998,
+      "max": 80891.74,
+      "min": 49198.13,
+      "cv": 0.044089492164775854,
+      "throughput": 0.016,
+      "accuracy_prop": 0.785,
+      "accuracy_all": 0.79,
+      "per_digit": [
+        {
+          "digit": 0,
+          "mean_latency": 59860.48333333333,
+          "accuracy_proportion": 0.9333333333333333,
+          "accuracy_all_activity": 0.9333333333333333
+        },
+        {
+          "digit": 1,
+          "mean_latency": 60823.71666666667,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 2,
+          "mean_latency": 62306.79666666667,
+          "accuracy_proportion": 0.5333333333333333,
+          "accuracy_all_activity": 0.55
+        },
+        {
+          "digit": 3,
+          "mean_latency": 61796.886666666665,
+          "accuracy_proportion": 0.8,
+          "accuracy_all_activity": 0.7833333333333333
+        },
+        {
+          "digit": 4,
+          "mean_latency": 61890.39,
+          "accuracy_proportion": 0.6,
+          "accuracy_all_activity": 0.65
+        },
+        {
+          "digit": 5,
+          "mean_latency": 61038.00666666667,
+          "accuracy_proportion": 0.8833333333333333,
+          "accuracy_all_activity": 0.9
+        },
+        {
+          "digit": 6,
+          "mean_latency": 62316.75,
+          "accuracy_proportion": 1.0,
+          "accuracy_all_activity": 1.0
+        },
+        {
+          "digit": 7,
+          "mean_latency": 62289.33,
+          "accuracy_proportion": 0.75,
+          "accuracy_all_activity": 0.75
+        },
+        {
+          "digit": 8,
+          "mean_latency": 61389.55333333333,
+          "accuracy_proportion": 0.55,
+          "accuracy_all_activity": 0.5333333333333333
+        },
+        {
+          "digit": 9,
+          "mean_latency": 62217.69,
+          "accuracy_proportion": 0.8,
+          "accuracy_all_activity": 0.8
+        }
+      ],
+      "runs": [
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "dropped_requests": {}
+    }
+  },
+  "floor_p50": 1265.7983333333334,
+  "worst_over_floor": 48.557885076480055,
+  "floor_raw_min": 997.82
+}

@@ -1,0 +1,112 @@
+# RQ1 CPU-scaling campaign 3 (replication series).
+# Same 12 ladder scenarios as rq1_curve.yaml, reordered cost-first:
+# the expensive 0.5-CPU and 2-CPU points run first so that a fixed
+# idle window covers them; the cheap 16/12/8-CPU points sit at the
+# tail where an interruption costs the least (resumable via --skip-existing).
+# Protocol identical to campaign 2: n_runs=20, timeout=300, swap disabled,
+# fresh container per scenario, sequential client.
+#
+# Run (detached):
+#   docker run -d --name rq1-c3 \
+#     -v //var/run/docker.sock:/var/run/docker.sock \
+#     -v <repo>:/workspaces/distributed_neuro_sim \
+#     -w /workspaces/distributed_neuro_sim \
+#     bench-orchestrator:latest python scripts/run_benchmarks.py \
+#     --config configs/rq1_curve_c3.yaml --client-image neuro-sim:latest \
+#     --output-dir results/rq1_curve_c3 --skip-existing \
+#     --host-repo-dir <repo-as-daemon-sees-it>
+
+benchmark:
+  image: "neuro-sim:latest"
+  port: 8000
+  n_runs: 20
+  timeout: 300
+  data_dir: "/data/mnist"
+  output_dir: "results/rq1_curve_c3"
+  scenarios:
+    # ── expensive block: ~8.3 h ────────────────────────────────────────────
+    - name: "0.5 CPU / 512 MB"
+      output: "cpu05_mem512m_20.json"
+      docker:
+        cpus: "0.5"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "0.5 CPU / 1 GB"
+      output: "cpu05_mem1g_20.json"
+      docker:
+        cpus: "0.5"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "2 CPU / 1 GB"
+      output: "cpu2_mem1g_20.json"
+      docker:
+        cpus: "2"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "2 CPU / 512 MB"
+      output: "cpu2_mem512m_20.json"
+      docker:
+        cpus: "2"
+        memory: "512m"
+        memory_swap: "512m"
+
+    # ── mid block: ~45 min ─────────────────────────────────────────────────
+    - name: "4 CPU / 512 MB"
+      output: "cpu4_mem512m_20.json"
+      docker:
+        cpus: "4"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "4 CPU / 1 GB"
+      output: "cpu4_mem1g_20.json"
+      docker:
+        cpus: "4"
+        memory: "1g"
+        memory_swap: "1g"
+
+    # ── cheap tail: ~60 min (first to be cut on interruption) ─────────────
+    - name: "16 CPU / 1 GB"
+      output: "cpu16_mem1g_20.json"
+      docker:
+        cpus: "16"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "12 CPU / 1 GB"
+      output: "cpu12_mem1g_20.json"
+      docker:
+        cpus: "12"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "16 CPU / 512 MB"
+      output: "cpu16_mem512m_20.json"
+      docker:
+        cpus: "16"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "8 CPU / 1 GB"
+      output: "cpu8_mem1g_20.json"
+      docker:
+        cpus: "8"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "8 CPU / 512 MB"
+      output: "cpu8_mem512m_20.json"
+      docker:
+        cpus: "8"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "12 CPU / 512 MB"
+      output: "cpu12_mem512m_20.json"
+      docker:
+        cpus: "12"
+        memory: "512m"
+        memory_swap: "512m"

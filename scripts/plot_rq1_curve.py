@@ -5,22 +5,17 @@ Reads one campaign directory (results/rq1_curve_<date>/) where each JSON file
 encodes its configuration in the file name:
 
     cpu16_mem1g_20.json         -> 16-CPU quota, memory arm "1g"
-    cpu2_mem8g_20.json          -> 2-CPU quota, memory-sweep arm "8g"
     oom_025cpu_256m.json        -> failure boundary (not plotted)
 
 The unconstrained baseline scenarios were removed from the campaign design:
 the 16-CPU point (the VM maximum) now serves as the reference point of the
-ladder, and a dedicated memory sweep (16/8/4/2/1 GB at a fixed 2-CPU quota)
-isolates the memory axis.
+ladder.
 
 Produces:
     rq1_curve_latency.png     p50 line + p50-p95 band vs CPU quota (per arm)
     rq1_curve_throughput.png  throughput vs CPU quota (per arm)
     rq1_curve_overhead.png    infrastructure overhead (p50 - global floor)
     rq1_per_digit_heatmap.png per-digit mean latency for selected configs
-
-The supplementary memory sweep is rendered separately by
-scripts/plot_mem_sweep.py (kept out of the paper).
 
 Usage:
     python scripts/plot_rq1_curve.py
@@ -91,7 +86,7 @@ def load_campaign(campaign_dir: Path) -> dict[str, dict]:
     points = {}
     for f in sorted(campaign_dir.glob("*.json")):
         m = re.match(r"cpu(\d+)(\d?)_mem(\d+)g(\b|_)|cpu(\d+)(\d?)_mem(\d+)m(\b|_)", f.name)
-        # Simpler two-pass parse: ladder arms (1g/512m) and memory-sweep arms
+        # Parse the memory arm (1g / 512m) and CPU quota from the file name
         m2 = re.match(r"cpu(\d+)(\d?)_mem(\d+)(g|m)(?:_20)?\.json", f.name)
         if not m2:
             continue  # e.g. oom_025cpu_256m.json, manifest.json or error stubs

@@ -41,9 +41,8 @@ the client image.
 `configs/rq1_curve.yaml` defines the full design: two memory arms
 (**1 GB** vs **512 MB**) × CPU quotas **16 → 12 → 8 → 4 → 2 → 0.5**
 (16 = the VM maximum, i.e. the ladder has no separate unconstrained
-"baseline" — the 16-CPU point serves as the reference), a **memory sweep**
-of **16 → 8 → 4 → 2 → 1 GB at a fixed 2-CPU quota** (isolates the memory
-axis), and the **0.25 CPU / 256 MB** OOM failure boundary. Each point =
+"baseline" — the 16-CPU point serves as the reference) and the
+**0.25 CPU / 256 MB** OOM failure boundary. Each point =
 200 requests (20 distinct MNIST images per digit).
 
 Run it (PowerShell on Windows):
@@ -85,9 +84,8 @@ What happens per scenario:
 | 0.5 | ~70 s | **~4 h** |
 | 0.25 / 256 MB | — | OOM in seconds |
 
-The 2-CPU memory-sweep points (16/8/4/2 GB) each take ~50 min on top of the
-ladder. Full campaign: **~8 h**. Keep the machine awake (Windows sleep freezes
-the WSL2 VM mid-run).
+The full ladder takes **~6 h** (0.5-CPU points dominate). Keep the machine
+awake (Windows sleep freezes the WSL2 VM mid-run).
 
 ### Monitoring and resuming
 
@@ -193,6 +191,5 @@ See `results/README.md` for what every directory contains. Key points:
 3. Throughput ≈ `200 / mean(latency)`; accuracy is reported for both decoding
    methods (expect 75–85% with the trained model).
 4. Spot-check monotonicity: latency should rise and throughput should fall as
-   the CPU quota shrinks; the two memory arms should agree within noise, and
-   the 2-CPU memory sweep should be flat from 16 GB down to 1 GB (memory only
-   matters once it falls below the workload's resident footprint, ~350 MB).
+   the CPU quota shrinks; the two memory arms should agree within noise (memory
+   only matters once it falls below the workload's resident footprint, ~350 MB).
