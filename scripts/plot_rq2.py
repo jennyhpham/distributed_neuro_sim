@@ -1,13 +1,15 @@
 """
-RQ2 plots: K3d orchestration overhead and replica scaling behaviour.
+RQ2 plots: K3d concurrent load and replica scaling behaviour.
 
-Reads results from:
-  - results/baseline.json              (RQ1 — Docker no limits)
-  - results/constrained_0.5cpu.json    (RQ1 — Docker 0.5 CPU)
-  - results/k3d_1replica.json          (RQ2 — K3d 1 pod)
-  - results/k3d_3replicas.json         (RQ2 — K3d 3 pods)
+All data sourced exclusively from results/rq2/k3d_concurrent.json.
+Three scenarios:
+  - 1 replica  / 1 client  (sequential baseline)
+  - 1 replica  / 3 clients (queuing under concurrent load)
+  - 3 replicas / 3 clients (replica scaling with concurrent load)
 
-Missing files are reported and the affected plots are skipped.
+The latency distribution and the latency/throughput summary are saved as one
+image per panel so each can be included as a separate subfigure (a), (b), (c)
+in LaTeX.
 
 Usage:
     python scripts/plot_rq2.py
@@ -36,64 +38,60 @@ plt.rcParams.update({
     "grid.linestyle": "--",
 })
 
-NEUROMORPHIC_FLOOR_MS = 100
+# Use thin space (U+202F) as thousands separator — comma is a decimal separator
+# in many locales and would be misleading in an international thesis.
+def _fmt(v, decimals=0) -> str:
+    return f"{v:,.{decimals}f}".replace(",", "\u202f")
 
-# colours: baseline=blue, constrained=orange, k3d-1=green, k3d-3=purple
 PALETTE = {
-    "baseline":       "#4C72B0",
-    "constrained":    "#DD8452",
-    "k3d_1replica":   "#55A868",
-    "k3d_3replicas":  "#8172B2",
+    "k3d_1r_1c": "#4C72B0",   # blue
+    "k3d_1r_3c": "#DD8452",   # orange
+    "k3d_3r_3c": "#55A868",   # green
+}
+
+LABELS = {
+    "k3d_1r_1c": "1 replica\n1 client",
+    "k3d_1r_3c": "1 replica\n3 clients",
+    "k3d_3r_3c": "3 replicas\n3 clients",
+}
+
+# label → JSON "label" field
+_JSON_LABELS = {
+    "k3d_1r_1c": "1 replica / 1 client",
+    "k3d_1r_3c": "1 replica / 3 clients",
+    "k3d_3r_3c": "3 replicas / 3 clients",
 }
 
 
-# ── data loading ──────────────────────────────────────────────────────────────
-
-def _load(path: Path) -> dict | None:
-    if not path.exists():
-        print(f"  [MISSING] {path} — run scripts/run_k3d_benchmark.py first")
-        return None
-    with open(path) as f:
-        return json.load(f)
-
+# ── data loading ───────────────────────────────────────────────────────────────
 
 def load_all(base: Path) -> dict[str, dict | None]:
-    return {
-        "baseline":       _load(base / "results/baseline.json"),
-        "constrained":    _load(base / "results/constrained_0.5cpu.json"),
-        "k3d_1replica":   _load(base / "results/k3d_1replica.json"),
-        "k3d_3replicas":  _load(base / "results/k3d_3replicas.json"),
-    }
+    path = base / "results/rq2/k3d_concurrent.json"
+    if not path.exists():
+        print(f"  [MISSING] {path} — run scripts/run_concurrent_benchmark.py first")
+        return {k: None for k in PALETTE}
+    with open(path) as f:
+        scenarios = json.load(f)
+    by_label = {s["label"]: s for s in scenarios}
+    return {k: by_label.get(v) for k, v in _JSON_LABELS.items()}
 
 
-def empirical_floor(datasets: list[dict]) -> float:
-    return min(min(d["raw_latencies_ms"]) for d in datasets)
+# ── Plot 1: latency distribution — one single-panel image per K3d scenario ─────
 
-
-# ── Plot 1: latency comparison — baseline vs K3d 1r vs K3d 3r ────────────────
-
-def plot_latency_comparison(data: dict, out: Path) -> None:
-    scenarios = {
-        "Baseline\n(Docker, no limits)": ("baseline",      PALETTE["baseline"]),
-        "K3d\n1 replica":                ("k3d_1replica",  PALETTE["k3d_1replica"]),
-        "K3d\n3 replicas":               ("k3d_3replicas", PALETTE["k3d_3replicas"]),
-    }
-    available = {k: v for k, v in scenarios.items() if data[v[0]] is not None}
+def plot_latency_distribution(data: dict, out: Path) -> None:
+    keys      = ["k3d_1r_1c", "k3d_1r_3c", "k3d_3r_3c"]
+    available = [(k, data[k]) for k in keys if data[k] is not None]
     if not available:
-        print("  [SKIP] plot_latency_comparison — no K3d results yet")
+        print("  [SKIP] plot_latency_distribution — no data")
         return
 
-    labels  = list(available.keys())
-    colors  = [v[1] for v in available.values()]
-    raw     = [data[v[0]]["raw_latencies_ms"] for v in available.values()]
+    for key, scenario in available:
+        values = scenario["raw_latencies_ms"]
+        color  = PALETTE[key]
+        label  = LABELS[key]
 
-    n = len(labels)
-    fig, axes = plt.subplots(1, n, figsize=(4.5 * n, 5), sharey=False)
-    if n == 1:
-        axes = [axes]
-    fig.suptitle("Fig 5 — Latency Distribution: Baseline vs K3d", fontsize=13)
+        fig, ax = plt.subplots(figsize=(5.5, 5))
 
-    def _draw(ax, values, color, label):
         bp = ax.boxplot(
             [values],
             patch_artist=True,
@@ -115,93 +113,57 @@ def plot_latency_comparison(data: dict, out: Path) -> None:
             "p99": float(np.percentile(values, 99)),
             "max": hi,
         }
+
+        # spread annotation y-positions to avoid overlap
+        padding   = (hi - lo) * 0.25
+        ylim_range = (hi + padding * 2.5) - (lo - padding)
+        min_gap   = ylim_range * 0.05
+        label_y   = dict(stats)
+        keys_asc  = sorted(label_y, key=label_y.__getitem__)
+        for i in range(1, len(keys_asc)):
+            if label_y[keys_asc[i]] - label_y[keys_asc[i - 1]] < min_gap:
+                label_y[keys_asc[i]] = label_y[keys_asc[i - 1]] + min_gap
+        for i in range(len(keys_asc) - 2, -1, -1):
+            if label_y[keys_asc[i + 1]] - label_y[keys_asc[i]] < min_gap:
+                label_y[keys_asc[i]] = label_y[keys_asc[i + 1]] - min_gap
+
+        x_right = 1.32
         for name, val in stats.items():
             ax.annotate(
-                f"{name} = {val:,.0f} ms",
-                xy=(1, val), xytext=(1.35, val),
+                f"{name} = {_fmt(val)} ms",
+                xy=(1, val), xytext=(x_right, label_y[name]),
                 fontsize=8, va="center", color="#333333",
                 arrowprops=dict(arrowstyle="-", color="#aaaaaa", lw=0.8),
             )
 
-        ax.axhline(NEUROMORPHIC_FLOOR_MS, color="grey", linestyle=":",
-                   linewidth=1.4, label=f"floor ({NEUROMORPHIC_FLOOR_MS} ms)")
-        padding = (hi - lo) * 0.25
         ax.set_ylim(lo - padding, hi + padding * 2.5)
         ax.set_xlim(0.5, 2.0)
         ax.set_xticks([1])
         ax.set_xticklabels([label], fontsize=11)
         ax.set_ylabel("End-to-end latency (ms)")
-        ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
-        ax.legend(fontsize=8, loc="upper left")
+        ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: _fmt(v)))
 
-    for ax, vals, color, label in zip(axes, raw, colors, labels):
-        _draw(ax, vals, color, label)
-
-    fig.tight_layout()
-    fig.savefig(out, dpi=150)
-    plt.close(fig)
-    print(f"  saved → {out}")
+        fig.tight_layout()
+        path = out.with_name(f"{out.stem}_{key}{out.suffix}")
+        fig.savefig(path, dpi=150)
+        plt.close(fig)
+        print(f"  saved → {path}")
 
 
-# ── Plot 2: unified overhead bar chart (all scenarios) ────────────────────────
-
-def plot_unified_overhead(data: dict, out: Path) -> None:
-    # Order: baseline → constrained-0.5 → K3d-1r → K3d-3r
-    order = [
-        ("Baseline\n(no limits)",    "baseline",      PALETTE["baseline"]),
-        ("0.5 CPU\n512 MB",          "constrained",   PALETTE["constrained"]),
-        ("K3d\n1 replica",           "k3d_1replica",  PALETTE["k3d_1replica"]),
-        ("K3d\n3 replicas",          "k3d_3replicas", PALETTE["k3d_3replicas"]),
-    ]
-    present = [(l, k, c) for l, k, c in order if data[k] is not None]
-    if len(present) < 2:
-        print("  [SKIP] plot_unified_overhead — need at least 2 scenarios")
-        return
-
-    # empirical floor from all available datasets
-    e_floor = empirical_floor([data[k] for _, k, _ in present])
-    labels   = [l for l, _, _ in present]
-    overheads = [data[k]["latency_ms"]["p50"] - e_floor for _, k, _ in present]
-    colors   = [c for _, _, c in present]
-
-    fig, ax = plt.subplots(figsize=(7, 5))
-    bars = ax.bar(labels, overheads, color=colors, alpha=0.82, width=0.5)
-
-    for bar, val in zip(bars, overheads):
-        ax.text(bar.get_x() + bar.get_width() / 2,
-                val + max(overheads) * 0.01,
-                f"{val:,.0f} ms",
-                ha="center", va="bottom", fontsize=9)
-
-    ax.set_yscale("log")
-    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
-    ax.set_ylabel("Infrastructure overhead — p50 − floor (ms, log scale)")
-    ax.set_title(
-        f"Fig 6 — Unified Infrastructure Overhead\n"
-        f"(empirical floor = {e_floor:.0f} ms across all scenarios)"
-    )
-
-    fig.tight_layout()
-    fig.savefig(out, dpi=150)
-    plt.close(fig)
-    print(f"  saved → {out}")
-
-
-# ── Plot 3: K3d replica scaling — throughput bar chart ────────────────────────
+# ── Plot 2: replica scaling — 1r/3c vs 3r/3c (clients held constant at 3) ─────
 
 def plot_replica_scaling(data: dict, out: Path) -> None:
-    needed = ["k3d_1replica", "k3d_3replicas"]
+    needed = ["k3d_1r_3c", "k3d_3r_3c"]
     if any(data[k] is None for k in needed):
-        print("  [SKIP] plot_replica_scaling — K3d results missing")
+        print("  [SKIP] plot_replica_scaling — data missing")
         return
 
-    labels    = ["1 replica", "3 replicas"]
-    colors    = [PALETTE["k3d_1replica"], PALETTE["k3d_3replicas"]]
+    labels      = [LABELS[k] for k in needed]
+    colors      = [PALETTE[k] for k in needed]
     throughputs = [data[k]["throughput_req_per_sec"] for k in needed]
-    p50s        = [data[k]["latency_ms"]["p50"] for k in needed]
+    p50s        = [float(np.percentile(data[k]["raw_latencies_ms"], 50)) for k in needed]
 
     fig, (ax_tp, ax_lat) = plt.subplots(1, 2, figsize=(10, 5))
-    fig.suptitle("Fig 7 — K3d Replica Scaling", fontsize=13)
 
     # throughput
     bars = ax_tp.bar(labels, throughputs, color=colors, alpha=0.82, width=0.45)
@@ -210,24 +172,21 @@ def plot_replica_scaling(data: dict, out: Path) -> None:
                    val + max(throughputs) * 0.015,
                    f"{val:.3f} req/s",
                    ha="center", va="bottom", fontsize=10)
-    scale_factor = throughputs[1] / throughputs[0] if throughputs[0] else float("nan")
-    ax_tp.set_title(f"Throughput  (×{scale_factor:.1f} scaling)", fontsize=11)
+    scale = throughputs[1] / throughputs[0] if throughputs[0] else float("nan")
+    ax_tp.set_title(f"Throughput  (×{scale:.2f} with 3 replicas)", fontsize=11)
     ax_tp.set_ylabel("Requests / second")
     ax_tp.set_ylim(0, max(throughputs) * 1.2)
 
-    # p50 latency (should stay flat — confirms requests are not serialised)
+    # p50 latency
     bars2 = ax_lat.bar(labels, p50s, color=colors, alpha=0.82, width=0.45)
     for bar, val in zip(bars2, p50s):
         ax_lat.text(bar.get_x() + bar.get_width() / 2,
                     val + max(p50s) * 0.015,
-                    f"{val:,.0f} ms",
+                    f"{_fmt(val)} ms",
                     ha="center", va="bottom", fontsize=10)
-    ax_lat.axhline(NEUROMORPHIC_FLOOR_MS, color="grey", linestyle=":",
-                   linewidth=1.4, label=f"floor ({NEUROMORPHIC_FLOOR_MS} ms)")
-    ax_lat.set_title("p50 Latency  (should stay flat)", fontsize=11)
+    ax_lat.set_title("Median latency (p50)", fontsize=11)
     ax_lat.set_ylabel("Median latency (ms)")
     ax_lat.set_ylim(0, max(p50s) * 1.2)
-    ax_lat.legend(fontsize=9)
 
     fig.tight_layout()
     fig.savefig(out, dpi=150)
@@ -235,61 +194,64 @@ def plot_replica_scaling(data: dict, out: Path) -> None:
     print(f"  saved → {out}")
 
 
-# ── Plot 4: concurrent load balancing — the real scaling story ────────────────
+# ── Plot 3a: latency summary — p50/p99 grouped bars, all 3 scenarios ───────────
 
-def plot_concurrent_scaling(base: Path, out: Path) -> None:
-    path = base / "results/k3d_concurrent.json"
-    if not path.exists():
-        print("  [SKIP] plot_concurrent_scaling — run scripts/run_concurrent_benchmark.py first")
+def plot_concurrent_scaling(data: dict, out: Path) -> None:
+    keys      = ["k3d_1r_1c", "k3d_1r_3c", "k3d_3r_3c"]
+    available = [k for k in keys if data[k] is not None]
+    if not available:
+        print("  [SKIP] plot_concurrent_scaling — no data")
         return
 
-    with open(path) as f:
-        scenarios = json.load(f)
+    labels      = [LABELS[k].replace("\n", " ") for k in available]
+    p50s        = [float(np.percentile(data[k]["raw_latencies_ms"], 50)) for k in available]
+    p99s        = [float(np.percentile(data[k]["raw_latencies_ms"], 99)) for k in available]
+    throughputs = [data[k]["throughput_req_per_sec"]   for k in available]
+    colors      = [PALETTE[k]                          for k in available]
 
-    labels      = [s["label"] for s in scenarios]
-    p50s        = [s["latency_ms"]["p50"] for s in scenarios]
-    p99s        = [s["latency_ms"]["p99"] for s in scenarios]
-    throughputs = [s["throughput_req_per_sec"] for s in scenarios]
+    # latency summary (saved to its own image)
+    fig, ax_lat = plt.subplots(figsize=(6, 5))
 
-    # colours: baseline=blue, queuing=orange, scaling=green
-    colors = [PALETTE["baseline"], PALETTE["constrained"], PALETTE["k3d_3replicas"]]
-
-    fig, (ax_lat, ax_tp) = plt.subplots(1, 2, figsize=(12, 5))
-    fig.suptitle("Fig 8 — K3d Load Balancing Under Concurrent Requests", fontsize=13)
-
-    x = np.arange(len(labels))
+    x = np.arange(len(available))
     w = 0.35
 
-    # latency: grouped bars p50 + p99
-    bars_p50 = ax_lat.bar(x - w/2, p50s, w, label="p50", color=colors, alpha=0.82)
-    bars_p99 = ax_lat.bar(x + w/2, p99s, w, label="p99", color=colors, alpha=0.45,
-                           edgecolor=colors, linewidth=1.2)
-    ax_lat.axhline(NEUROMORPHIC_FLOOR_MS, color="grey", linestyle=":",
-                   linewidth=1.4, label=f"floor ({NEUROMORPHIC_FLOOR_MS} ms)")
+    bars_p50 = ax_lat.bar(x - w / 2, p50s, w, label="p50", color=colors, alpha=0.82)
+    bars_p99 = ax_lat.bar(x + w / 2, p99s, w, label="p99", color=colors, alpha=0.40,
+                          edgecolor=colors, linewidth=1.2)
     for bar, val in zip(bars_p50, p50s):
-        ax_lat.text(bar.get_x() + bar.get_width() / 2, val + 5,
-                    f"{val:.0f}", ha="center", va="bottom", fontsize=8)
+        ax_lat.text(bar.get_x() + bar.get_width() / 2, val + max(p99s) * 0.01,
+                    _fmt(val), ha="center", va="bottom", fontsize=8)
+    for bar, val in zip(bars_p99, p99s):
+        ax_lat.text(bar.get_x() + bar.get_width() / 2, val + max(p99s) * 0.01,
+                    _fmt(val), ha="center", va="bottom", fontsize=8)
     ax_lat.set_xticks(x)
     ax_lat.set_xticklabels(labels, fontsize=9)
     ax_lat.set_ylabel("Latency (ms)")
-    ax_lat.set_title("Latency  (p50 solid / p99 faded)")
+    ax_lat.set_ylim(0, max(p99s) * 1.18)
     ax_lat.legend(fontsize=9)
 
-    # throughput bars
+    fig.tight_layout()
+    lat_path = out.with_name(f"{out.stem}_latency_summary{out.suffix}")
+    fig.savefig(lat_path, dpi=150)
+    plt.close(fig)
+    print(f"  saved → {lat_path}")
+
+    # throughput (saved to its own image)
+    fig, ax_tp = plt.subplots(figsize=(6, 5))
+
     bars_tp = ax_tp.bar(labels, throughputs, color=colors, alpha=0.82, width=0.45)
     for bar, val in zip(bars_tp, throughputs):
         ax_tp.text(bar.get_x() + bar.get_width() / 2,
                    val + max(throughputs) * 0.015,
                    f"{val:.3f} req/s", ha="center", va="bottom", fontsize=9)
-    ax_tp.set_xticklabels(labels, fontsize=9)
     ax_tp.set_ylabel("Throughput (requests / second)")
-    ax_tp.set_title("Throughput")
     ax_tp.set_ylim(0, max(throughputs) * 1.2)
 
     fig.tight_layout()
-    fig.savefig(out, dpi=150)
+    tp_path = out.with_name(f"{out.stem}_throughput{out.suffix}")
+    fig.savefig(tp_path, dpi=150)
     plt.close(fig)
-    print(f"  saved → {out}")
+    print(f"  saved → {tp_path}")
 
 
 # ── main ───────────────────────────────────────────────────────────────────────
@@ -306,16 +268,14 @@ def main() -> None:
 
     print("Loading results…")
     data = load_all(base)
-
-    present  = sum(1 for v in data.values() if v is not None)
-    missing  = sum(1 for v in data.values() if v is None)
+    present = sum(1 for v in data.values() if v is not None)
+    missing = sum(1 for v in data.values() if v is None)
     print(f"  {present} scenario(s) loaded, {missing} missing\n")
 
     print("Rendering plots…")
-    plot_latency_comparison(data, out_dir / "rq2_latency_comparison.png")
-    plot_unified_overhead(  data, out_dir / "rq2_unified_overhead.png")
-    plot_replica_scaling(   data, out_dir / "rq2_replica_scaling.png")
-    plot_concurrent_scaling(base, out_dir / "rq2_concurrent_scaling.png")
+    plot_latency_distribution(data, out_dir / "rq2_latency_distribution.png")
+    plot_replica_scaling(     data, out_dir / "rq2_replica_scaling.png")
+    plot_concurrent_scaling(  data, out_dir / "rq2_concurrent_scaling.png")
 
     print(f"\nDone. Figures saved to {out_dir}/")
 

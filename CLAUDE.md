@@ -49,19 +49,28 @@ uvicorn neuro_sim.api.server:app --host 0.0.0.0 --port 8000 --workers 1
 # Build production container (run from host, not devcontainer)
 docker build -t neuro-sim:latest .
 
-# Run container — no limits (baseline)
-docker run --rm -p 8000:8000 neuro-sim:latest
+# Run container — VM-maximum reference point (16 CPU is the ladder start; no separate baseline scenario)
+docker run --rm -p 8000:8000 --cpus="16" --memory="1g" --memory-swap="1g" neuro-sim:latest
 
 # Run container — resource-constrained (edge simulation)
 docker run --rm -p 8000:8000 --cpus="0.5" --memory="512m" --memory-swap="512m" neuro-sim:latest
 docker run --rm -p 8000:8000 --cpus="0.25" --memory="256m" --memory-swap="256m" neuro-sim:latest
 
-# Benchmark — single scenario
-python scripts/benchmark.py --url http://localhost:8000 --n-runs 20 --output-json results/run.json
+# Benchmark — single scenario (against a running server)
+neuro-sim-bench --url http://localhost:8000 --n-runs 20 --output-json results/run.json
 
-# Benchmark — all three scenarios automated (requires docker)
-./scripts/run_benchmarks.sh
-./scripts/run_benchmarks.sh --n-runs 50
+# RQ1 CPU-scaling campaign — fully containerized (Docker only, ~8 h, resumable)
+docker build -f docker/orchestrator.Dockerfile -t bench-orchestrator:latest .
+docker run -d --name rq1-campaign -v /var/run/docker.sock:/var/run/docker.sock `
+  -v "$PWD:/work" -w /work bench-orchestrator:latest `
+  python scripts/run_benchmarks.py --config configs/rq1_curve.yaml `
+  --client-image neuro-sim:latest --host-repo-dir $PWD `
+  --output-dir results/rq1_curve_2026-10-04 --skip-existing
+# monitor: docker logs --tail 30 rq1-campaign
+
+# Figures (needs local numpy/matplotlib, e.g. in WSL or devcontainer)
+python scripts/plot_rq1_curve.py --campaign-dir results/rq1_curve_2026-10-04 --output-dir results/figures
+python scripts/plot_rq2.py --output-dir results/figures
 
 # Training
 neuro-sim-train                                          # default config

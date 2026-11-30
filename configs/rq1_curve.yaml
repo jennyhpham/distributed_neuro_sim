@@ -1,0 +1,163 @@
+# RQ1 CPU-scaling campaign: 2 memory arms x CPU quota ladder + failure boundary.
+#
+# Ladder rationale:
+#   - The Docker Desktop WSL2 VM exposes 16 logical CPUs (docker info -> NCPU=16),
+#     so 16 is the maximum quota and the starting point of the ladder (the
+#     unconstrained "baseline" scenario was removed — 16 CPU / 1 GB was measured
+#     statistically indistinguishable from no-limit, so the top of the ladder now
+#     serves as the reference point).
+#   - Memory arms: 1 GB vs 512 MB (lightweight-Kubernetes minimum). Swap disabled
+#     everywhere. At high quotas the memory arm has no measurable effect (workload
+#     footprint < 512 MB); a dedicated memory-sweep scenario set isolates the
+#     memory axis at 2 CPU.
+#   - 0.25 CPU / 256 MB is the OOM failure boundary (fails at startup).
+#
+# Memory sweep (secondary scenario set):
+#   - Fixed 2-CPU quota, memory 16 / 8 / 4 / 2 / 1 GB. Tests whether memory
+#     allocation has any effect on latency/throughput/accuracy when the CPU
+#     axis is held constant. The 1 GB point reuses cpu2_mem1g_20.json.
+#
+# Protocol per scenario: 20 distinct MNIST images per digit = 200 requests,
+# fresh container, sequential client, health-checked before the run.
+#
+# Run (from the host, no local Python needed):
+#   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ^
+#     -v <repo>:/work -w /work -e BENCH_HOST_DIR=<repo-as-daemon-sees-it> ^
+#     bench-orchestrator:latest python scripts/run_benchmarks.py ^
+#     --config configs/rq1_curve.yaml --client-image neuro-sim:latest ^
+#     --output-dir results/rq1_curve_<date> --skip-existing
+#
+# Scenarios are ordered fast-first; the long 0.5-CPU runs are last so the
+# campaign can be monitored incrementally.
+
+benchmark:
+  image: "neuro-sim:latest"
+  port: 8000
+  n_runs: 20
+  timeout: 300          # per-request; 0.5-CPU runs take ~60-120 s
+  data_dir: "/data/mnist"
+  output_dir: "results/rq1_curve"
+  scenarios:
+    # ── memory sweep: memory axis isolated at fixed 2-CPU quota ───────────
+    # ~90 min per point (200 requests x ~27 s); 1 GB point already measured.
+    - name: "2 CPU / 16 GB"
+      output: "cpu2_mem16g_20.json"
+      docker:
+        cpus: "2"
+        memory: "16g"
+        memory_swap: "16g"
+
+    - name: "2 CPU / 8 GB"
+      output: "cpu2_mem8g_20.json"
+      docker:
+        cpus: "2"
+        memory: "8g"
+        memory_swap: "8g"
+
+    - name: "2 CPU / 4 GB"
+      output: "cpu2_mem4g_20.json"
+      docker:
+        cpus: "2"
+        memory: "4g"
+        memory_swap: "4g"
+
+    - name: "2 CPU / 2 GB"
+      output: "cpu2_mem2g_20.json"
+      docker:
+        cpus: "2"
+        memory: "2g"
+        memory_swap: "2g"
+
+    # ── 1 GB arm, CPU ladder (fast points first) ──────────────────────────
+    - name: "16 CPU / 1 GB"
+      output: "cpu16_mem1g_20.json"
+      docker:
+        cpus: "16"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "12 CPU / 1 GB"
+      output: "cpu12_mem1g_20.json"
+      docker:
+        cpus: "12"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "16 CPU / 512 MB"
+      output: "cpu16_mem512m_20.json"
+      docker:
+        cpus: "16"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "8 CPU / 1 GB"
+      output: "cpu8_mem1g_20.json"
+      docker:
+        cpus: "8"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "8 CPU / 512 MB"
+      output: "cpu8_mem512m_20.json"
+      docker:
+        cpus: "8"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "12 CPU / 512 MB"
+      output: "cpu12_mem512m_20.json"
+      docker:
+        cpus: "12"
+        memory: "512m"
+        memory_swap: "512m"
+
+    # ── slow points ────────────────────────────────────────────────────────
+    - name: "4 CPU / 1 GB"
+      output: "cpu4_mem1g_20.json"
+      docker:
+        cpus: "4"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "4 CPU / 512 MB"
+      output: "cpu4_mem512m_20.json"
+      docker:
+        cpus: "4"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "2 CPU / 1 GB"
+      output: "cpu2_mem1g_20.json"
+      docker:
+        cpus: "2"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "2 CPU / 512 MB"
+      output: "cpu2_mem512m_20.json"
+      docker:
+        cpus: "2"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "0.5 CPU / 1 GB"
+      output: "cpu05_mem1g_20.json"
+      docker:
+        cpus: "0.5"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "0.5 CPU / 512 MB"
+      output: "cpu05_mem512m_20.json"
+      docker:
+        cpus: "0.5"
+        memory: "512m"
+        memory_swap: "512m"
+
+    # ── failure boundary ───────────────────────────────────────────────────
+    - name: "0.25 CPU / 256 MB (OOM failure boundary)"
+      output: "oom_025cpu_256m.json"
+      docker:
+        cpus: "0.25"
+        memory: "256m"
+        memory_swap: "256m"

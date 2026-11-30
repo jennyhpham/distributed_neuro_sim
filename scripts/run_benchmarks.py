@@ -23,7 +23,6 @@ from pathlib import Path
 
 import requests
 import yaml
-from neuro_sim.benchmark import run_benchmark
 
 
 HEALTH_POLL_INTERVAL = 2   # seconds between health check attempts
@@ -124,7 +123,9 @@ def wait_healthy(container_id: str, url: str) -> bool:
 # Scenario runner
 # ---------------------------------------------------------------------------
 
-def run_scenario(scenario: dict, cfg: dict, output_dir: Path, n_runs: int, timeout: int, index: int, total: int) -> None:
+def run_scenario(scenario: dict, cfg: dict, output_dir: Path, n_runs: int, timeout: int, index: int, total: int,
+                 client_image: str | None = None, host_repo_dir: str | None = None,
+                 mnist_cache_dir: Path | None = None, skip_existing: bool = False) -> None:
     name = scenario["name"]
     output = output_dir / scenario["output"]
     docker_args = scenario.get("docker", {})
@@ -133,6 +134,10 @@ def run_scenario(scenario: dict, cfg: dict, output_dir: Path, n_runs: int, timeo
     print("=" * 60)
     print(f"  Scenario {index}/{total}: {name}")
     print("=" * 60)
+
+    if skip_existing and output.exists():
+        print(f"  [ SKIP: {output} already exists (--skip-existing) ]")
+        return
 
     # Start container — no host-port binding; connect via bridge IP instead
     container_id = docker_run(cfg["image"], docker_args)
@@ -156,13 +161,38 @@ def run_scenario(scenario: dict, cfg: dict, output_dir: Path, n_runs: int, timeo
         return
 
     # Run benchmark against the container
-    run_benchmark(
-        url=url,
-        n_runs=n_runs,
-        output_json=str(output),
-        timeout=timeout,
-        data_dir=cfg.get("data_dir", "/tmp/mnist_benchmark"),
-    )
+    if client_image:
+        # Run the client inside a container on the same Docker network so no
+        # local Python/torch installation is required. The repository is
+        # mounted read-write at /work and the MNIST cache is shared across
+        # scenarios. host_repo_dir must be the repository path *as the Docker
+        # daemon sees it* (Docker Desktop accepts Windows paths).
+        repo_root = Path.cwd().resolve()
+        out_in_work = "/work/" + output.resolve().relative_to(repo_root).as_posix()
+        cmd = [
+            "docker", "run", "--rm", "--entrypoint", "python",
+            "-v", f"{host_repo_dir}:/work",
+            "-v", f"{mnist_cache_dir}:/data/mnist",
+            "-e", f"URL={url}",
+            "-e", f"OUT={out_in_work}",
+            "-e", f"N_RUNS={n_runs}",
+            "-e", f"TIMEOUT={timeout}",
+            client_image,
+            "/work/scripts/bench_client_entrypoint.py",
+        ]
+        subprocess.run(cmd, check=True)
+    else:
+        # Local-client mode: needs the neuro_sim package importable (repo root
+        # on PYTHONPATH, devcontainer, or pip install -e .)
+        from neuro_sim.benchmark import run_benchmark
+
+        run_benchmark(
+            url=url,
+            n_runs=n_runs,
+            output_json=str(output),
+            timeout=timeout,
+            data_dir=cfg.get("data_dir", "/tmp/mnist_benchmark"),
+        )
 
     # Stop and remove container
     remove_container(container_id)
@@ -202,6 +232,26 @@ def main() -> None:
         "--output-dir", dest="output_dir", default=None,
         help="Directory for result JSON files (overrides config)",
     )
+    parser.add_argument(
+        "--only", default=None,
+        help="Comma-separated list of output-name substrings to run (e.g. --only 12cpu,4cpu). "
+             "Default: run all scenarios in the config.",
+    )
+    parser.add_argument(
+        "--client-image", default=None,
+        help="Run the benchmark client inside this Docker image (needs torch/torchvision/requests, "
+             "e.g. neuro-sim:latest) instead of the local Python environment. Requires Docker.",
+    )
+    parser.add_argument(
+        "--skip-existing", action="store_true",
+        help="Skip scenarios whose output JSON file already exists (useful to resume).",
+    )
+    parser.add_argument(
+        "--host-repo-dir", default=None,
+        help="Repository path as the Docker daemon sees it (only needed when running this "
+             "script itself inside a container, i.e. Docker-out-of-Docker). Defaults to the "
+             "current working directory.",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -215,6 +265,13 @@ def main() -> None:
         print("No scenarios defined under 'benchmark.scenarios' in config.", file=sys.stderr)
         sys.exit(1)
 
+    if args.only:
+        keys = [k.strip() for k in args.only.split(",") if k.strip()]
+        scenarios = [s for s in scenarios if any(k in s["output"] or k in s["name"] for k in keys)]
+        if not scenarios:
+            print(f"No scenarios matched --only '{args.only}'.", file=sys.stderr)
+            sys.exit(1)
+
     print()
     print("neuro-sim Benchmark Suite")
     print(f"Config     : {args.config}")
@@ -226,8 +283,21 @@ def main() -> None:
     print(f"Scenarios  : {len(scenarios)}")
     print("Network    : direct container IP (devcontainer-safe)")
 
+    # Directory shared with the client containers for the MNIST download cache
+    host_repo_dir = args.host_repo_dir or str(Path.cwd().resolve())
+    mnist_cache_dir = Path(host_repo_dir) / ".cache" / "mnist"
+    if not args.host_repo_dir:
+        # Running directly on the host — create the cache dir. In container
+        # mode (Docker-out-of-Docker) the daemon auto-creates the host dir on
+        # mount, and mkdir here would create a literal path inside /work.
+        mnist_cache_dir.mkdir(parents=True, exist_ok=True)
+
     for i, scenario in enumerate(scenarios, start=1):
-        run_scenario(scenario, cfg, output_dir, n_runs, timeout, index=i, total=len(scenarios))
+        run_scenario(scenario, cfg, output_dir, n_runs, timeout, index=i, total=len(scenarios),
+                     client_image=args.client_image,
+                     host_repo_dir=host_repo_dir,
+                     mnist_cache_dir=mnist_cache_dir,
+                     skip_existing=args.skip_existing)
 
     print()
     print(f"All scenarios complete. Results saved to {output_dir}/")

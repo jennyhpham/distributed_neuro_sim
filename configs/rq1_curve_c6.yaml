@@ -1,0 +1,103 @@
+# RQ1 CPU-scaling campaign 6 (fifth and final campaign of the replication series).
+# Same 12 ladder scenarios, strict longest-first ordering (0.5-CPU points first,
+# cheap 16/12/8-CPU tail last). Protocol identical to campaigns 2-5:
+# n_runs=20, timeout=300, swap disabled, fresh container per scenario,
+# sequential client.
+#
+# Power protections re-applied before launch on 2026-11-18 (they had been
+# reset externally): standby-timeout-dc 0, hibernate-timeout-dc 0,
+# monitor-timeout-ac 0. See results/POWERCFG_REVERT_NOTES.md for the revert.
+
+benchmark:
+  image: "neuro-sim:latest"
+  port: 8000
+  n_runs: 20
+  timeout: 300
+  data_dir: "/data/mnist"
+  output_dir: "results/rq1_curve_c6"
+  scenarios:
+    # ── longest first ──────────────────────────────────────────────────────
+    - name: "0.5 CPU / 512 MB"
+      output: "cpu05_mem512m_20.json"
+      docker:
+        cpus: "0.5"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "0.5 CPU / 1 GB"
+      output: "cpu05_mem1g_20.json"
+      docker:
+        cpus: "0.5"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "2 CPU / 1 GB"
+      output: "cpu2_mem1g_20.json"
+      docker:
+        cpus: "2"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "2 CPU / 512 MB"
+      output: "cpu2_mem512m_20.json"
+      docker:
+        cpus: "2"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "4 CPU / 1 GB"
+      output: "cpu4_mem1g_20.json"
+      docker:
+        cpus: "4"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "4 CPU / 512 MB"
+      output: "cpu4_mem512m_20.json"
+      docker:
+        cpus: "4"
+        memory: "512m"
+        memory_swap: "512m"
+
+    # ── cheap tail ─────────────────────────────────────────────────────────
+    - name: "16 CPU / 512 MB"
+      output: "cpu16_mem512m_20.json"
+      docker:
+        cpus: "16"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "8 CPU / 1 GB"
+      output: "cpu8_mem1g_20.json"
+      docker:
+        cpus: "8"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "16 CPU / 1 GB"
+      output: "cpu16_mem1g_20.json"
+      docker:
+        cpus: "16"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "12 CPU / 1 GB"
+      output: "cpu12_mem1g_20.json"
+      docker:
+        cpus: "12"
+        memory: "1g"
+        memory_swap: "1g"
+
+    - name: "8 CPU / 512 MB"
+      output: "cpu8_mem512m_20.json"
+      docker:
+        cpus: "8"
+        memory: "512m"
+        memory_swap: "512m"
+
+    - name: "12 CPU / 512 MB"
+      output: "cpu12_mem512m_20.json"
+      docker:
+        cpus: "12"
+        memory: "512m"
+        memory_swap: "512m"

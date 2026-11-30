@@ -93,9 +93,21 @@ def predict(url: str, image_bytes: bytes, timeout: int = 30) -> dict:
 
 
 def percentile(data: list[float], p: int) -> float:
+    """Linear-interpolated percentile (matches numpy's default method).
+
+    The previous implementation used a floor-index lookup
+    (sorted_data[int(n * p / 100)]), which disagreed with the interpolated
+    percentiles used by the plotting scripts and the paper (e.g. p50 of an
+    even-length sample picked the upper middle value). Always use this one.
+    """
     sorted_data = sorted(data)
-    idx = int(len(sorted_data) * p / 100)
-    return sorted_data[min(idx, len(sorted_data) - 1)]
+    if not sorted_data:
+        raise ValueError("percentile() of empty data")
+    pos = (len(sorted_data) - 1) * p / 100.0
+    lo = int(pos)
+    hi = min(lo + 1, len(sorted_data) - 1)
+    frac = pos - lo
+    return sorted_data[lo] + (sorted_data[hi] - sorted_data[lo]) * frac
 
 
 # ---------------------------------------------------------------------------

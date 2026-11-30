@@ -114,24 +114,30 @@ neuro-sim-infer --model-path models/increasing_inhibition_network_400.pt
 docker build -t neuro-sim:latest .
 ```
 
-> **Note:** The image is large (~9 GB) due to the PyTorch CPU runtime. This is expected and is itself a finding for the thesis — it reflects the real overhead of packaging a framework-heavy neuromorphic workload.
+> **Note:** The image is ~3 GB (CPU-only PyTorch runtime plus the packaged model). It contains the FastAPI inference server **and** everything the benchmark client needs, so it is used both as server and as benchmark-client image.
 
-The Dockerfile default CMD runs batch inference. When deployed via Kubernetes, the manifest overrides this with the FastAPI server command (see [K3d Orchestration](#k3d-orchestration)).
-
-### Run standalone — baseline (no resource limits)
-
-```bash
-docker run --rm -p 8000:8000 \
-  neuro-sim:latest \
-  uvicorn neuro_sim.api.server:app --host 0.0.0.0 --port 8000
-```
+The Dockerfile default CMD runs the FastAPI inference server (`uvicorn`). Override the command at `docker run` to run batch inference instead.
 
 ### Run standalone — resource-constrained (edge simulation)
+
+Without `--cpus`/`--memory` flags the container runs unconstrained (the full
+16-core VM). All benchmark scenarios apply explicit limits, starting at the
+VM maximum (16 CPU) and tightening from there:
+
+```bash
+# Reference point — VM maximum
+docker run --rm -p 8000:8000 \
+  --cpus="16" --memory="1g" --memory-swap="1g" \
+  neuro-sim:latest \
+  uvicorn neuro_sim.api.server:app --host 0.0.0.0 --port 8000
+
+# Simulate a mid-tier edge node (Loihi host-class)
 
 Use `--cpus` and `--memory` to approximate edge hardware limits:
 
 ```bash
 # Simulate a mid-tier edge node (Loihi host-class)
+
 docker run --rm -p 8000:8000 \
   --cpus="0.5" --memory="512m" --memory-swap="512m" \
   neuro-sim:latest \
@@ -321,17 +327,28 @@ neuro-sim-bench \
 
 ### `scripts/run_benchmarks.py` — all scenarios automated
 
-Reads scenarios from `configs/benchmark.yaml`, starts a fresh Docker container per scenario with the configured resource limits, runs the full benchmark, then removes the container. Uses bridge IP resolution so it works correctly inside a devcontainer.
+Reads scenarios from a YAML config (default `configs/benchmark.yaml`; the full
+RQ1 campaign lives in `configs/rq1_curve.yaml`), starts a fresh Docker
+container per scenario with the configured resource limits, runs the full
+benchmark, then removes the container. With `--client-image`, the benchmark
+client itself also runs in a container — the whole campaign then requires
+nothing but Docker (see `docs/reproducing.md`).
 
 ```bash
-# Default config (configs/benchmark.yaml)
+# Default config (configs/benchmark.yaml) — client runs locally
 python scripts/run_benchmarks.py
 
-# Custom run count
-python scripts/run_benchmarks.py --n-runs 50
-
-# Custom output directory
-python scripts/run_benchmarks.py --output-dir results/run1
+# Full RQ1 campaign, fully containerized (no local Python needed)
+docker run -d --name rq1-campaign \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$REPO:/work" -w /work \
+  bench-orchestrator:latest \
+  python scripts/run_benchmarks.py \
+    --config configs/rq1_curve.yaml \
+    --client-image neuro-sim:latest \
+    --host-repo-dir "$REPO" \
+    --output-dir results/rq1_curve_2026-10-04 \
+    --skip-existing
 ```
 
 | Flag | Default | Description |
@@ -340,13 +357,19 @@ python scripts/run_benchmarks.py --output-dir results/run1
 | `--n-runs` | from config | Override images per digit |
 | `--timeout` | from config | Override per-request timeout (s) |
 | `--output-dir` | from config | Override results output directory |
+| `--only` | *(none)* | Comma-separated substrings to select scenarios (e.g. `--only cpu05`) |
+| `--client-image` | *(none)* | Run the benchmark client inside this image (e.g. `neuro-sim:latest`) instead of the local Python |
+| `--skip-existing` | off | Skip scenarios whose output JSON already exists (resume) |
+| `--host-repo-dir` | cwd | Repo path as the Docker daemon sees it (only for Docker-out-of-Docker) |
 
-Scenarios are defined in `configs/benchmark.yaml` under `benchmark.scenarios`. Each scenario can specify optional Docker resource limits (`cpus`, `memory`, `memory_swap`). A scenario without a `docker:` key runs with no limits (baseline).
+Scenarios are defined under `benchmark.scenarios`. Each scenario can specify
+optional Docker resource limits (`cpus`, `memory`, `memory_swap`). The RQ1
+campaign ladder starts at the VM maximum (16 CPU); the memory sweep isolates
+the memory axis at a fixed 2-CPU quota.
 
-Default scenarios:
-1. **Baseline** — no resource limits → `results/baseline.json`
-2. **SpiNNaker-class** — 0.25 CPU / 256 MB → `results/constrained_0.25cpu.json`
-3. **Loihi host-class** — 0.5 CPU / 512 MB → `results/constrained_0.5cpu.json`
+See `docs/reproducing.md` for the full walkthrough, expected runtimes, and
+figure generation. Results and their provenance are documented in
+`results/README.md`.
 
 ---
 
@@ -420,11 +443,23 @@ distributed-neuro-sim/
 │   ├── deployment.yaml             # Always-running API deployment
 │   └── service.yaml                # LoadBalancer service
 ├── scripts/
-│   └── run_benchmarks.py           # Automated multi-scenario benchmark runner (reads benchmark.yaml)
-├── results/                        # Benchmark output JSON files
+│   ├── run_benchmarks.py            # Multi-scenario benchmark runner (YAML-driven)
+│   ├── run_concurrent_benchmark.py  # RQ2 K3d concurrent-load benchmark
+│   ├── bench_client_entrypoint.py   # Containerized benchmark client entry point
+│   ├── plot_rq1_curve.py            # RQ1 CPU-scaling curve figures
+│   ├── plot_rq1.py                  # RQ1 per-scenario figures (legacy 4-point ladder)
+│   └── plot_rq2.py                  # RQ2 figures
+├── results/                         # Benchmark output (see results/README.md)
 ├── configs/
-│   ├── default.yaml                # DiehlAndCook2015 config
-│   └── som_lm_snn.yaml             # IncreasingInhibitionNetwork config
+│   ├── default.yaml                 # DiehlAndCook2015 config
+│   ├── som_lm_snn.yaml              # IncreasingInhibitionNetwork config
+│   ├── benchmark.yaml               # RQ1 scenario set (small)
+│   └── rq1_curve.yaml               # Full RQ1 CPU-scaling campaign (2 memory arms)
+├── docker/
+│   └── orchestrator.Dockerfile      # Campaign orchestrator image (Docker CLI + Python)
+├── docs/
+│   ├── reproducing.md               # Full reproduction walkthrough
+│   └── k3d-concurrent-benchmark.md  # RQ2 K3d walkthrough
 ├── Dockerfile                      # Container image definition
 ├── checkpoints/                    # Training checkpoints (gitignored)
 ├── models/                         # Saved models (git-lfs tracked)
@@ -447,6 +482,7 @@ distributed-neuro-sim/
 - `matplotlib>=3.3.0` - Plotting
 - `tqdm>=4.65.0` - Progress bars
 - `pyyaml>=6.0` - YAML config parsing
+- `requests>=2.31.0` - Benchmark client HTTP calls
 
 **API server:**
 - `fastapi>=0.110.0` - HTTP API framework

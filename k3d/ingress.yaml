@@ -7,6 +7,11 @@ metadata:
     # Tell Traefik to strip any path prefix before forwarding to the service.
     # Without this, / would be forwarded as / which is fine for our case.
     traefik.ingress.kubernetes.io/router.entrypoints: web
+    # Extend response timeout to 600s — needed because SNN inference takes ~65s per request,
+    # and under queuing (1 replica / 3 clients) requests can wait up to ~200s before being served.
+    traefik.ingress.kubernetes.io/router.middlewares: ""
+    ingress.kubernetes.io/proxy-read-timeout: "600"
+    ingress.kubernetes.io/proxy-send-timeout: "600"
 spec:
   rules:
     - http:

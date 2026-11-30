@@ -1,0 +1,80 @@
+benchmark:
+  image: neuro-sim:latest
+  port: 8000
+  n_runs: 8
+  timeout: 600
+  data_dir: /data/mnist
+  output_dir: results/rq1_memsweep_interleaved
+  scenarios:
+  - name: lap1.1 2 CPU / 4 GB
+    output: lap1_01_cpu2_mem4g_8.json
+    docker:
+      cpus: '2'
+      memory: 4g
+      memory_swap: 4g
+  - name: lap1.2 2 CPU / 512 MB
+    output: lap1_02_cpu2_mem512m_8.json
+    docker:
+      cpus: '2'
+      memory: 512m
+      memory_swap: 512m
+  - name: lap1.3 2 CPU / 2 GB
+    output: lap1_03_cpu2_mem2g_8.json
+    docker:
+      cpus: '2'
+      memory: 2g
+      memory_swap: 2g
+  - name: lap1.4 2 CPU / 1 GB
+    output: lap1_04_cpu2_mem1g_8.json
+    docker:
+      cpus: '2'
+      memory: 1g
+      memory_swap: 1g
+  - name: lap1.5 2 CPU / 8 GB
+    output: lap1_05_cpu2_mem8g_8.json
+    docker:
+      cpus: '2'
+      memory: 8g
+      memory_swap: 8g
+  - name: lap1.6 2 CPU / 16 GB
+    output: lap1_06_cpu2_mem16g_8.json
+    docker:
+      cpus: '2'
+      memory: 16g
+      memory_swap: 16g
+  - name: lap2.1 2 CPU / 512 MB
+    output: lap2_01_cpu2_mem512m_8.json
+    docker:
+      cpus: '2'
+      memory: 512m
+      memory_swap: 512m
+  - name: lap2.2 2 CPU / 1 GB
+    output: lap2_02_cpu2_mem1g_8.json
+    docker:
+      cpus: '2'
+      memory: 1g
+      memory_swap: 1g
+  - name: lap2.3 2 CPU / 16 GB
+    output: lap2_03_cpu2_mem16g_8.json
+    docker:
+      cpus: '2'
+      memory: 16g
+      memory_swap: 16g
+  - name: lap2.4 2 CPU / 2 GB
+    output: lap2_04_cpu2_mem2g_8.json
+    docker:
+      cpus: '2'
+      memory: 2g
+      memory_swap: 2g
+  - name: lap2.5 2 CPU / 8 GB
+    output: lap2_05_cpu2_mem8g_8.json
+    docker:
+      cpus: '2'
+      memory: 8g
+      memory_swap: 8g
+  - name: lap2.6 2 CPU / 4 GB
+    output: lap2_06_cpu2_mem4g_8.json
+    docker:
+      cpus: '2'
+      memory: 4g
+      memory_swap: 4g

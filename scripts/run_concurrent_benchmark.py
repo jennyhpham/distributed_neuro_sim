@@ -175,7 +175,7 @@ def main() -> None:
     parser.add_argument("--n-images", type=int, default=5,
                         help="Images per digit per client (default 5)")
     parser.add_argument("--timeout", type=int, default=120)
-    parser.add_argument("--output-dir", default="results")
+    parser.add_argument("--output-dir", default="results/rq2")
     parser.add_argument("--data-dir", default="/tmp/mnist_benchmark")
     args = parser.parse_args()
 

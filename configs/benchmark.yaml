@@ -48,6 +48,20 @@ benchmark:
     - name: "Baseline — no resource limits"
       output: "baseline.json"
 
+    - name: "Mid scenario — workstation-class (12 CPU / 512 MB)"
+      output: "constrained_12cpu_20.json"
+      docker:
+        cpus: "12"
+        memory: "512m"
+        memory_swap: "512m"   # equal to memory → no swap allowed
+
+    - name: "Edge scenario 0 — embedded-class (4 CPU / 512 MB)"
+      output: "constrained_4cpu_20.json"
+      docker:
+        cpus: "4"
+        memory: "512m"
+        memory_swap: "512m"   # equal to memory → no swap allowed
+
     - name: "Edge scenario 1 — SpiNNaker-class (0.25 CPU / 256 MB)"
       output: "constrained_0.25cpu.json"
       docker:
